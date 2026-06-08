@@ -1,0 +1,833 @@
+<div id="root"></div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --pitch: #0a3d2c;
+    --pitch-dark: #062417;
+    --pitch-line: #15543c;
+    --chalk: #f4f1e8;
+    --chalk-dim: #b9c4ba;
+    --gold: #e8b73a;
+    --gold-deep: #c8951a;
+    --flare: #ff5a3c;
+    --node: #2a7d5a;
+    --ok: #5fd38a;
+    --bad: #ff6b6b;
+    --ink: #04150d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #root {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    color: var(--chalk);
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, #0e4a35 0%, transparent 60%),
+      repeating-linear-gradient(90deg, var(--pitch) 0 60px, var(--pitch-dark) 60px 120px),
+      var(--pitch);
+    min-height: 100vh;
+    padding: 0 0 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  #root::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 22px; position: relative; z-index: 1; }
+
+  header.masthead {
+    text-align: center;
+    padding: 46px 0 30px;
+    border-bottom: 2px dashed var(--pitch-line);
+    margin-bottom: 8px;
+  }
+  .kicker {
+    font-family: 'Spline Sans Mono', monospace;
+    letter-spacing: 0.32em; text-transform: uppercase;
+    font-size: 11px; color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .epigraph {
+    font-style: italic; color: var(--gold);
+    font-size: clamp(13px, 2.2vw, 16px);
+    letter-spacing: 0.01em; margin-bottom: 16px;
+    opacity: 0.92;
+  }
+  .wildcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .wildcard-grid { grid-template-columns: 1fr; } }
+  .team-select {
+    width: 100%; background: var(--pitch-dark);
+    border: 1px solid var(--pitch-line); border-radius: 10px;
+    color: var(--chalk); padding: 13px 14px; font-size: 15px;
+    font-family: 'Bricolage Grotesque', sans-serif; cursor: pointer;
+  }
+  .team-select:focus { outline: none; border-color: var(--gold); }
+  .team-select option { background: var(--pitch-dark); color: var(--chalk); }
+  h1.title {
+    font-weight: 800; line-height: 0.92;
+    font-size: clamp(34px, 7vw, 62px);
+    letter-spacing: -0.02em;
+  }
+  h1.title .em { color: var(--gold); font-style: italic; }
+  .sub {
+    margin-top: 16px; color: var(--chalk-dim);
+    font-size: 15px; max-width: 560px; margin-left: auto; margin-right: auto;
+    line-height: 1.5;
+  }
+
+  nav.tabs {
+    display: flex; gap: 6px; justify-content: center;
+    margin: 26px 0 30px; flex-wrap: wrap;
+  }
+  nav.tabs button {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: transparent; color: var(--chalk-dim);
+    border: 1px solid var(--pitch-line); border-radius: 999px;
+    padding: 9px 18px; cursor: pointer; transition: all .18s;
+  }
+  nav.tabs button:hover { color: var(--chalk); border-color: var(--node); }
+  nav.tabs button.active {
+    background: var(--gold); color: var(--ink); border-color: var(--gold);
+    font-weight: 600;
+  }
+
+  .card {
+    background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01));
+    border: 1px solid var(--pitch-line);
+    border-radius: 16px; padding: 22px;
+    margin-bottom: 16px;
+    backdrop-filter: blur(2px);
+  }
+
+  .name-input {
+    width: 100%; background: var(--pitch-dark);
+    border: 1px solid var(--pitch-line); border-radius: 10px;
+    color: var(--chalk); padding: 14px 16px; font-size: 16px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+  }
+  .name-input:focus { outline: none; border-color: var(--gold); }
+  label.fieldlab {
+    display: block; font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 8px;
+  }
+
+  .team-block { margin-bottom: 14px; }
+  .team-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 4px 12px; border-bottom: 1px solid var(--pitch-line);
+    margin-bottom: 12px;
+  }
+  .flag { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .team-name { font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
+  .team-seed { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: var(--chalk-dim); margin-left: auto; }
+
+  .q-row { margin-bottom: 16px; }
+  .q-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .q-text { font-size: 14px; color: var(--chalk); }
+  .q-val {
+    font-family: 'Spline Sans Mono', monospace; font-weight: 600;
+    font-size: 15px; color: var(--gold); min-width: 46px; text-align: right;
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--node), var(--gold));
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--chalk); border: 3px solid var(--gold-deep);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4); cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--chalk); border: 3px solid var(--gold-deep); cursor: pointer;
+  }
+  .coherence-warn {
+    font-family: 'Spline Sans Mono', monospace; font-size: 11px;
+    color: var(--flare); margin-top: 6px; display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-primary {
+    width: 100%; background: var(--gold); color: var(--ink);
+    border: none; border-radius: 12px; padding: 16px;
+    font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+    font-size: 17px; cursor: pointer; transition: transform .12s, filter .12s;
+    letter-spacing: -0.01em;
+  }
+  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-primary:active { transform: scale(0.985); }
+  .btn-primary:disabled { background: var(--pitch-line); color: var(--chalk-dim); cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent; color: var(--chalk-dim);
+    border: 1px solid var(--pitch-line); border-radius: 10px;
+    padding: 10px 16px; font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  .btn-ghost:hover { color: var(--chalk); border-color: var(--node); }
+
+  /* leaderboard */
+  .lb-row {
+    display: grid; grid-template-columns: 44px 1fr auto; align-items: center;
+    gap: 14px; padding: 14px 16px; border-radius: 12px;
+    margin-bottom: 8px; background: rgba(255,255,255,0.03);
+    border: 1px solid transparent; transition: all .2s;
+  }
+  .lb-row.top { border-color: var(--gold); background: rgba(232,183,58,0.08); }
+  .lb-rank { font-family: 'Spline Sans Mono', monospace; font-weight: 600; font-size: 20px; color: var(--gold); text-align: center; }
+  .lb-name { font-weight: 600; font-size: 17px; }
+  .lb-meta { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: var(--chalk-dim); }
+  .lb-score { font-family: 'Spline Sans Mono', monospace; font-weight: 600; font-size: 19px; text-align: right; }
+
+  /* distribution */
+  .dist-block { margin-bottom: 26px; }
+  .dist-title { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .dist-title .flag { font-size: 20px; }
+  .dist-q { font-size: 14px; font-weight: 600; }
+  .dist-stat { font-family: 'Spline Sans Mono', monospace; font-size: 11px; color: var(--chalk-dim); margin: 2px 0 10px 30px; }
+  .resolved-tag { font-family: 'Spline Sans Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.1em; }
+  .resolved-yes { background: rgba(95,211,138,0.15); color: var(--ok); border: 1px solid var(--ok); }
+  .resolved-no { background: rgba(255,107,107,0.15); color: var(--bad); border: 1px solid var(--bad); }
+
+  .empty {
+    text-align: center; padding: 50px 20px; color: var(--chalk-dim);
+    font-size: 15px;
+  }
+  .empty .big { font-size: 38px; margin-bottom: 14px; }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--ink); padding: 14px 26px;
+    border-radius: 999px; font-weight: 700; z-index: 50;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4); animation: pop .3s;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+
+  .admin-lock { display: flex; gap: 10px; align-items: center; }
+  .admin-lock input { flex: 1; }
+  .admin-q {
+    display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--pitch-line); font-size: 13px;
+  }
+  .admin-q .seg { display: flex; gap: 4px; }
+  .seg button {
+    font-family: 'Spline Sans Mono', monospace; font-size: 11px;
+    padding: 5px 11px; border-radius: 7px; cursor: pointer; border: 1px solid var(--pitch-line);
+    background: transparent; color: var(--chalk-dim); transition: all .12s;
+  }
+  .seg button.on-yes { background: var(--ok); color: var(--ink); border-color: var(--ok); }
+  .seg button.on-no { background: var(--bad); color: var(--ink); border-color: var(--bad); }
+  .seg button.on-clear { background: var(--pitch-line); color: var(--chalk); }
+
+  .share-box {
+    font-family: 'Spline Sans Mono', monospace; font-size: 12px;
+    background: var(--pitch-dark); border: 1px dashed var(--pitch-line);
+    border-radius: 10px; padding: 12px 14px; color: var(--chalk-dim);
+    word-break: break-all; margin-top: 10px;
+  }
+  .formula {
+    font-family: 'Spline Sans Mono', monospace; font-size: 12px;
+    color: var(--chalk-dim); background: var(--pitch-dark);
+    border-radius: 8px; padding: 10px 12px; margin-top: 8px; line-height: 1.7;
+  }
+  .formula b { color: var(--gold); }
+  .loading { text-align: center; padding: 60px; color: var(--chalk-dim); font-family: 'Spline Sans Mono', monospace; }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ---- Tournament configuration --------------------------------------------
+// The seven preset contenders everyone forecasts.
+const CORE_TEAMS = [
+  { id: "FRA", name: "France",    flag: "🇫🇷", seed: "FIFA #1" },
+  { id: "ESP", name: "Spain",     flag: "🇪🇸", seed: "FIFA #2" },
+  { id: "ARG", name: "Argentina", flag: "🇦🇷", seed: "FIFA #3 · holders" },
+  { id: "ENG", name: "England",   flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", seed: "FIFA #4" },
+  { id: "POR", name: "Portugal",  flag: "🇵🇹", seed: "FIFA #5" },
+  { id: "BRA", name: "Brazil",    flag: "🇧🇷", seed: "5× champion" },
+  { id: "GER", name: "Germany",   flag: "🇩🇪", seed: "4× champion" },
+];
+
+// The remaining qualified nations a colleague can add (any two of their choosing).
+const EXTRA_TEAMS = [
+  { id: "NED", name: "Netherlands", flag: "🇳🇱" }, { id: "CRO", name: "Croatia", flag: "🇭🇷" },
+  { id: "BEL", name: "Belgium", flag: "🇧🇪" },     { id: "ITA", name: "Italy", flag: "🇮🇹" },
+  { id: "URU", name: "Uruguay", flag: "🇺🇾" },     { id: "COL", name: "Colombia", flag: "🇨🇴" },
+  { id: "USA", name: "USA", flag: "🇺🇸" },         { id: "MEX", name: "Mexico", flag: "🇲🇽" },
+  { id: "CAN", name: "Canada", flag: "🇨🇦" },      { id: "MAR", name: "Morocco", flag: "🇲🇦" },
+  { id: "JPN", name: "Japan", flag: "🇯🇵" },       { id: "KOR", name: "South Korea", flag: "🇰🇷" },
+  { id: "SUI", name: "Switzerland", flag: "🇨🇭" }, { id: "DEN", name: "Denmark", flag: "🇩🇰" },
+  { id: "SEN", name: "Senegal", flag: "🇸🇳" },     { id: "AUT", name: "Austria", flag: "🇦🇹" },
+  { id: "NOR", name: "Norway", flag: "🇳🇴" },      { id: "SWE", name: "Sweden", flag: "🇸🇪" },
+  { id: "TUR", name: "Türkiye", flag: "🇹🇷" },     { id: "ECU", name: "Ecuador", flag: "🇪🇨" },
+  { id: "AUS", name: "Australia", flag: "🇦🇺" },   { id: "EGY", name: "Egypt", flag: "🇪🇬" },
+  { id: "IRN", name: "Iran", flag: "🇮🇷" },        { id: "PAR", name: "Paraguay", flag: "🇵🇾" },
+  { id: "SCO", name: "Scotland", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" }, { id: "CZE", name: "Czechia", flag: "🇨🇿" },
+  { id: "NZL", name: "New Zealand", flag: "🇳🇿" }, { id: "RSA", name: "South Africa", flag: "🇿🇦" },
+];
+const TEAM_BY_ID = {};
+[...CORE_TEAMS, ...EXTRA_TEAMS].forEach(t => { TEAM_BY_ID[t.id] = t; });
+
+const ROUNDS = [
+  { id: "qf", label: "reach the Quarter-final" },
+  { id: "sf", label: "reach the Semi-final" },
+  { id: "f",  label: "reach the Final" },
+];
+
+// Turn a list of teams into the 3-per-team question set.
+function buildQuestions(teams) {
+  const qs = [];
+  teams.forEach(t => ROUNDS.forEach(r => {
+    qs.push({ key: `${t.id}_${r.id}`, team: t, round: r, text: `Will ${t.name} ${r.label}?` });
+  }));
+  return qs;
+}
+const CORE_QUESTIONS = buildQuestions(CORE_TEAMS); // the fixed 21
+
+const ADMIN_CODE = "game-on-AFif-Londontown-2026"; // student sets/knows this; gate is soft (no real money at stake)
+
+// ---- Scoring: matches the problem set's quadratic (Brier) rule exactly ----
+// Report p = subjective P(event = Yes). Outcome o ∈ {1 (Yes), 0 (No)}.
+// S(p,1) = 2p − p² ;  S(p,0) = 1 − p²    (each in [0,1])
+function scoreS(p, o) {
+  return o === 1 ? (2 * p - p * p) : (1 - p * p);
+}
+
+// ---- Storage: see the Supabase data layer below --------------------------
+
+// ===========================================================================
+// SHARED STORAGE  —  Supabase backend (safe to publish the key).
+// ===========================================================================
+// WHY SUPABASE: the key below is a *publishable / anon* key, designed to be
+// visible in client code. What anyone can actually DO is governed by Row-Level
+// Security (RLS) policies you set on the database — not by the key. So even on
+// a public GitHub repo, a reader of the source can only do what your policies
+// allow (insert a forecast, read forecasts), never wipe the table.
+//
+// ONE-TIME SETUP (≈5 minutes):
+//   1. Create a free project at https://supabase.com (note the project URL).
+//   2. In the dashboard open the SQL Editor and run the block in SUPABASE_SQL
+//      (printed at the bottom of this comment) to create the two tables and
+//      their RLS policies.
+//   3. Settings → API Keys: copy the *Publishable* key (sb_publishable_...),
+//      or, under Legacy API Keys, the *anon* key. Either is fine here.
+//   4. Paste your project URL and that key into SUPABASE_URL / SUPABASE_KEY.
+//   5. Host the file (Netlify or GitHub Pages — exposing this key is OK) and
+//      share the link.
+//
+// SUPABASE_SQL — paste this whole block into the SQL Editor and Run:
+//   create table if not exists forecasts (
+//     id text primary key,            -- one row per respondent (name-slug)
+//     name text not null,
+//     payload jsonb not null,         -- { probs:{...}, extras:[...], ts:... }
+//     updated_at timestamptz default now()
+//   );
+//   create table if not exists outcomes (
+//     question text primary key,      -- e.g. "FRA_qf"
+//     omega int not null              -- 1 = happened, 0 = did not
+//   );
+//   alter table forecasts enable row level security;
+//   alter table outcomes  enable row level security;
+//   -- anyone may read both tables:
+//   create policy "read forecasts" on forecasts for select using (true);
+//   create policy "read outcomes"  on outcomes  for select using (true);
+//   -- anyone may add / update their own forecast (upsert by id):
+//   create policy "write forecasts" on forecasts for insert with check (true);
+//   create policy "update forecasts" on forecasts for update using (true);
+//   -- outcomes are writable too, but the app keeps that behind the organiser
+//   -- password; for stricter control, remove these two and resolve via the
+//   -- Supabase dashboard instead:
+//   create policy "write outcomes"  on outcomes  for insert with check (true);
+//   create policy "update outcomes" on outcomes  for update using (true);
+// ===========================================================================
+const SUPABASE_URL = "https://xyuombyisrwfnezcmryo.supabase.co";       // https://xxxx.supabase.co
+const SUPABASE_KEY = "sb_publishable_tmh1UOBSK9neIyuAL6q4FQ_-bDUM79t"; // sb_publishable_... or legacy anon
+
+const NOT_CONFIGURED = SUPABASE_URL.startsWith("PASTE_") || SUPABASE_KEY.startsWith("PASTE_");
+
+// supabase-js is loaded from the CDN as the global `supabase`.
+const db = (!NOT_CONFIGURED && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+// Load all submissions (as the app's {name, probs, extras} shape) + outcomes map.
+async function loadAll() {
+  if (!db) return { subs: [], outcomes: {} };
+  const subs = [];
+  const outcomes = {};
+  const fr = await db.from("forecasts").select("name,payload");
+  if (!fr.error && fr.data) {
+    fr.data.forEach(row => {
+      const p = row.payload || {};
+      subs.push({ name: row.name, probs: p.probs || {}, extras: p.extras || [] });
+    });
+  }
+  const orc = await db.from("outcomes").select("question,omega");
+  if (!orc.error && orc.data) {
+    orc.data.forEach(row => { outcomes[row.question] = row.omega; });
+  }
+  return { subs, outcomes };
+}
+
+// Upsert one respondent's forecast (keyed by id, so re-submitting overwrites).
+async function saveForecast(id, name, payload) {
+  if (!db) throw new Error("not configured");
+  const { error } = await db.from("forecasts")
+    .upsert({ id, name, payload, updated_at: new Date().toISOString() }, { onConflict: "id" });
+  if (error) throw error;
+}
+
+// Upsert (or clear) one resolved outcome.
+async function saveOutcome(question, omega) {
+  if (!db) throw new Error("not configured");
+  if (omega === null) {
+    const { error } = await db.from("outcomes").delete().eq("question", question);
+    if (error) throw error;
+  } else {
+    const { error } = await db.from("outcomes")
+      .upsert({ question, omega }, { onConflict: "question" });
+    if (error) throw error;
+  }
+}
+
+function App() {
+  const [tab, setTab] = useState("forecast");
+  const [loading, setLoading] = useState(true);
+  const [name, setName] = useState("");
+  const [extraIds, setExtraIds] = useState(["", ""]); // two optional team ids chosen by the respondent
+  const [probs, setProbs] = useState(() => {
+    const init = {}; CORE_QUESTIONS.forEach(q => init[q.key] = 50); return init;
+  });
+  const [subs, setSubs] = useState([]);     // all submissions
+  const [outcomes, setOutcomes] = useState({}); // {qkey: 1|0}
+  const [toast, setToast] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminEntry, setAdminEntry] = useState("");
+
+  // The respondent's full question set = the 21 core + 3 per chosen extra team.
+  const chosenExtras = extraIds.filter(id => id && TEAM_BY_ID[id]).map(id => TEAM_BY_ID[id]);
+  const activeQuestions = [...CORE_QUESTIONS, ...buildQuestions(chosenExtras)];
+
+  // initial load
+  useEffect(() => { (async () => {
+    await refresh();
+    setLoading(false);
+  })(); }, []);
+
+  async function refresh() {
+    const { subs: loaded, outcomes: oc } = await loadAll();
+    setSubs(loaded);
+    setOutcomes(oc);
+  }
+
+  function showToast(msg) { setToast(msg); setTimeout(() => setToast(null), 2200); }
+
+  function setProb(key, val) { setProbs(p => ({ ...p, [key]: val })); }
+
+  // Choosing an extra team in slot 0 or 1; seed its three sliders at 50.
+  function chooseExtra(slot, id) {
+    setExtraIds(prev => {
+      const next = [...prev]; next[slot] = id; return next;
+    });
+    if (id && TEAM_BY_ID[id]) {
+      setProbs(p => {
+        const np = { ...p };
+        ROUNDS.forEach(r => { const k = `${id}_${r.id}`; if (np[k] === undefined) np[k] = 50; });
+        return np;
+      });
+    }
+  }
+
+  async function submit() {
+    if (!name.trim()) { showToast("Enter your name first"); return; }
+    if (extraIds[0] && extraIds[0] === extraIds[1]) { showToast("Pick two different extra teams"); return; }
+    const id = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40) || ("anon_" + Date.now());
+    const payload = {
+      extras: chosenExtras.map(t => t.id),
+      probs: Object.fromEntries(activeQuestions.map(q => [q.key, probs[q.key] / 100])),
+      ts: Date.now(),
+    };
+    try {
+      await saveForecast(id, name.trim(), payload);
+      setSubmitted(true);
+      showToast("Forecast submitted ⚽");
+      await refresh();
+    } catch (e) { showToast("Could not save — check setup"); }
+  }
+
+  // coherence check: P(QF) ≥ P(SF) ≥ P(F) per team
+  function teamIncoherent(teamId) {
+    const qf = probs[`${teamId}_qf`], sf = probs[`${teamId}_sf`], f = probs[`${teamId}_f`];
+    if (qf === undefined) return false;
+    return !(qf >= sf && sf >= f);
+  }
+
+  // ----- Leaderboard computation -----
+  function leaderboard() {
+    const resolvedKeys = Object.keys(outcomes);
+    return subs.map(s => {
+      let total = 0, n = 0;
+      resolvedKeys.forEach(k => {
+        if (s.probs[k] !== undefined) { total += scoreS(s.probs[k], outcomes[k]); n++; }
+      });
+      return { name: s.name, total, n };
+    }).sort((a, b) => b.total - a.total);
+  }
+
+  // ----- Admin: set an outcome -----
+  async function setOutcome(qkey, val) {
+    const next = { ...outcomes };
+    if (val === null) delete next[qkey]; else next[qkey] = val;
+    setOutcomes(next); // optimistic
+    try { await saveOutcome(qkey, val); } catch (e) { showToast("Save failed — check setup"); await refresh(); }
+  }
+
+  if (loading) return <div className="loading">Loading the pitch…</div>;
+
+  const resolvedCount = Object.keys(outcomes).length;
+
+  return (
+    <div className="wrap">
+      {NOT_CONFIGURED && (
+        <div className="card" style={{borderColor:"var(--flare)", background:"rgba(255,90,60,0.08)", marginTop:18}}>
+          <b style={{color:"var(--flare)"}}>⚙ Not connected yet.</b>
+          <p className="dist-stat" style={{marginLeft:0, marginTop:8}}>
+            This file still has placeholder values, so forecasts won't be shared.
+            Open the source, follow the SHARED STORAGE setup comment near the top of
+            the script (create a free Supabase project, run the SQL to make the two
+            tables, paste your project URL and publishable/anon key), then re-host.
+            Until then it will appear to work but won't save.
+          </p>
+        </div>
+      )}
+      <header className="masthead">
+        <div className="epigraph">Felix, qui potuit Calicis Mundani victorem cognoscere</div>
+        <h1 className="title">The LSE <span className="em">Oracle</span></h1>
+        <p className="sub">
+          Forecast how far the contenders go. Report your honest probability for each
+          — the quadratic scoring rule rewards calibration, not bravado.
+        </p>
+      </header>
+
+      <nav className="tabs">
+        {[["forecast","Forecast"],["leaderboard","Leaderboard"],["distributions","Distributions"],["admin","Resolve"]].map(([k,l]) => (
+          <button key={k} className={tab===k?"active":""} onClick={()=>setTab(k)}>{l}</button>
+        ))}
+      </nav>
+
+      {toast && <div className="toast">{toast}</div>}
+
+      {tab === "forecast" && (
+        <Forecast {...{name,setName,probs,setProb,submit,submitted,teamIncoherent,
+          extraIds,chooseExtra,chosenExtras}} />
+      )}
+      {tab === "leaderboard" && (
+        <Leaderboard rows={leaderboard()} resolvedCount={resolvedCount} total={Object.keys(outcomes).length} />
+      )}
+      {tab === "distributions" && (
+        <Distributions subs={subs} outcomes={outcomes} />
+      )}
+      {tab === "admin" && (
+        <Admin {...{adminUnlocked,setAdminUnlocked,adminEntry,setAdminEntry,outcomes,setOutcome,showToast,subs}} />
+      )}
+    </div>
+  );
+}
+
+function TeamCard({ t, probs, setProb, teamIncoherent }) {
+  return (
+    <div className="card team-block">
+      <div className="team-head">
+        <span className="flag">{t.flag}</span>
+        <span className="team-name">{t.name}</span>
+        {t.seed && <span className="team-seed">{t.seed}</span>}
+      </div>
+      {ROUNDS.map(r => {
+        const key = `${t.id}_${r.id}`;
+        return (
+          <div className="q-row" key={key}>
+            <div className="q-label">
+              <span className="q-text">…{r.label}?</span>
+              <span className="q-val">{probs[key] ?? 50}%</span>
+            </div>
+            <input type="range" min="0" max="100" step="1"
+              value={probs[key] ?? 50} onChange={e=>setProb(key, +e.target.value)} />
+          </div>
+        );
+      })}
+      {teamIncoherent(t.id) && (
+        <div className="coherence-warn">
+          ⚠ incoherent: a team can't be likelier to reach the final than the quarter-final
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Forecast({ name, setName, probs, setProb, submit, submitted, teamIncoherent,
+                    extraIds, chooseExtra, chosenExtras }) {
+  const total = CORE_QUESTIONS.length + chosenExtras.length * ROUNDS.length;
+  // options available in each dropdown: not a core team, and not the team picked in the other slot
+  function optionsFor(slot) {
+    const other = extraIds[slot === 0 ? 1 : 0];
+    return EXTRA_TEAMS.filter(t => t.id !== other);
+  }
+  return (
+    <div>
+      <div className="card">
+        <label className="fieldlab">Your name (for the leaderboard)</label>
+        <input className="name-input" value={name} maxLength={40}
+          onChange={e=>setName(e.target.value)} placeholder="e.g. the Director" />
+        <div className="formula">
+          Scoring after resolution: report <b>p</b> = your P(Yes).<br/>
+          If it happens &nbsp;→&nbsp; <b>S = 2p − p²</b>.&nbsp;&nbsp; If it doesn't &nbsp;→&nbsp; <b>S = 1 − p²</b>.<br/>
+          Higher total across resolved questions wins. Honesty maximises expected score.
+        </div>
+      </div>
+
+      {CORE_TEAMS.map(t => (
+        <TeamCard key={t.id} t={t} probs={probs} setProb={setProb} teamIncoherent={teamIncoherent} />
+      ))}
+
+      <div className="card">
+        <label className="fieldlab">Your two wildcard teams (optional)</label>
+        <p className="dist-stat" style={{marginLeft:0, marginBottom:12}}>
+          Add up to two more nations of your choosing — their three questions join your forecast.
+        </p>
+        <div className="wildcard-grid">
+          {[0,1].map(slot => (
+            <select key={slot} className="team-select" value={extraIds[slot]}
+              onChange={e=>chooseExtra(slot, e.target.value)}>
+              <option value="">— pick a team —</option>
+              {optionsFor(slot).map(t => (
+                <option key={t.id} value={t.id}>{t.flag} {t.name}</option>
+              ))}
+            </select>
+          ))}
+        </div>
+      </div>
+
+      {chosenExtras.map(t => (
+        <TeamCard key={t.id} t={t} probs={probs} setProb={setProb} teamIncoherent={teamIncoherent} />
+      ))}
+
+      <div className="card">
+        <button className="btn-primary" onClick={submit}>
+          {submitted ? "Update my forecast" : `Submit my ${total} forecasts`}
+        </button>
+        {submitted && (
+          <p className="dist-stat" style={{marginLeft:0, marginTop:12}}>
+            Saved. Re-submitting with the same name overwrites your earlier entry.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Leaderboard({ rows, resolvedCount, total }) {
+  if (resolvedCount === 0) {
+    return (
+      <div className="card empty">
+        <div className="big">⚽</div>
+        Nothing resolved yet. Scores appear here as the tournament unfolds and
+        the organiser marks outcomes in the <b>Resolve</b> tab.
+      </div>
+    );
+  }
+  if (rows.length === 0) {
+    return <div className="card empty"><div className="big">🗳️</div>No forecasts submitted yet.</div>;
+  }
+  return (
+    <div>
+      <div className="card" style={{textAlign:"center"}}>
+        <span className="lb-meta">{resolvedCount} of {total} questions resolved · score = Σ S(p,ω)</span>
+      </div>
+      {rows.map((r, i) => (
+        <div className={"lb-row" + (i===0?" top":"")} key={r.name+i}>
+          <div className="lb-rank">{i===0 ? "🏆" : i+1}</div>
+          <div>
+            <div className="lb-name">{r.name}</div>
+            <div className="lb-meta">{r.n} resolved · avg {(r.total/Math.max(r.n,1)).toFixed(3)}</div>
+          </div>
+          <div className="lb-score">{r.total.toFixed(2)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Distributions({ subs, outcomes }) {
+  if (subs.length === 0) {
+    return <div className="card empty"><div className="big">📊</div>No forecasts yet — the histograms fill in once people respond.</div>;
+  }
+  // Collect every question key that appears in any submission.
+  const present = new Set();
+  subs.forEach(s => Object.keys(s.probs || {}).forEach(k => present.add(k)));
+  // Order: the 21 core questions first, then any wildcard-team questions, grouped by team.
+  const coreKeys = CORE_QUESTIONS.map(q => q.key).filter(k => present.has(k));
+  const extraTeamIds = [];
+  present.forEach(k => {
+    const tid = k.split("_")[0];
+    if (!CORE_TEAMS.some(t => t.id === tid) && !extraTeamIds.includes(tid)) extraTeamIds.push(tid);
+  });
+  const extraKeys = [];
+  extraTeamIds.forEach(tid => ROUNDS.forEach(r => { const k = `${tid}_${r.id}`; if (present.has(k)) extraKeys.push(k); }));
+  const orderedKeys = [...coreKeys, ...extraKeys];
+
+  function qFor(key) {
+    const [tid, rid] = key.split("_");
+    const team = TEAM_BY_ID[tid] || { flag: "⚽", name: tid };
+    const round = ROUNDS.find(r => r.id === rid) || { label: rid };
+    return { key, team, round, text: `Will ${team.name} ${round.label}?` };
+  }
+
+  return (
+    <div className="card">
+      <p className="dist-stat" style={{marginLeft:0, marginBottom:18}}>
+        Each histogram bins the reported probabilities for one question into deciles.
+        Watch for the <b style={{color:"var(--gold)"}}>U-shape</b> from the problem set: confident
+        forecasters pile up near 0% and 100%.{extraKeys.length > 0 && " Wildcard-team questions appear after the seven core teams."}
+      </p>
+      {orderedKeys.map(key => (
+        <DistBlock key={key} q={qFor(key)} subs={subs} outcome={outcomes[key]} />
+      ))}
+    </div>
+  );
+}
+
+function DistBlock({ q, subs, outcome }) {
+  const vals = subs.map(s => s.probs[q.key]).filter(v => v !== undefined);
+  if (vals.length === 0) return null;
+  const bins = new Array(10).fill(0);
+  vals.forEach(v => { let b = Math.min(9, Math.floor(v * 10)); bins[b]++; });
+  const max = Math.max(...bins, 1);
+  const mean = vals.reduce((a,b)=>a+b,0) / vals.length;
+  const variance = vals.reduce((a,b)=>a+(b-mean)*(b-mean),0) / vals.length;
+  return (
+    <div className="dist-block">
+      <div className="dist-title">
+        <span className="flag">{q.team.flag}</span>
+        <span className="dist-q">{q.text}</span>
+        {outcome !== undefined && (
+          <span className={"resolved-tag " + (outcome===1?"resolved-yes":"resolved-no")}>
+            {outcome===1 ? "HAPPENED" : "DID NOT"}
+          </span>
+        )}
+      </div>
+      <div className="dist-stat">
+        n={vals.length} · mean {(mean*100).toFixed(0)}% · sd {(Math.sqrt(variance)*100).toFixed(0)}pp
+      </div>
+      <Histogram bins={bins} max={max} />
+    </div>
+  );
+}
+
+function Histogram({ bins, max }) {
+  return (
+    <svg viewBox="0 0 320 90" style={{width:"100%", height:"auto"}}>
+      {bins.map((c, i) => {
+        const h = (c / max) * 70;
+        const x = 8 + i * 30.4;
+        return (
+          <g key={i}>
+            <rect x={x} y={78 - h} width="24" height={h} rx="2"
+              fill={i < 5 ? "var(--node)" : "var(--gold)"} opacity={c===0?0.18:0.92} />
+            {c > 0 && <text x={x+12} y={74 - h} fill="var(--chalk)" fontSize="9"
+              textAnchor="middle" fontFamily="Spline Sans Mono">{c}</text>}
+          </g>
+        );
+      })}
+      <line x1="8" y1="78" x2="312" y2="78" stroke="var(--pitch-line)" strokeWidth="1" />
+      <text x="8" y="88" fill="var(--chalk-dim)" fontSize="8" fontFamily="Spline Sans Mono">0%</text>
+      <text x="312" y="88" fill="var(--chalk-dim)" fontSize="8" textAnchor="end" fontFamily="Spline Sans Mono">100%</text>
+    </svg>
+  );
+}
+
+function Admin({ adminUnlocked, setAdminUnlocked, adminEntry, setAdminEntry, outcomes, setOutcome, showToast, subs }) {
+  if (!adminUnlocked) {
+    return (
+      <div className="card">
+        <label className="fieldlab">Organiser access</label>
+        <p className="dist-stat" style={{marginLeft:0, marginBottom:14}}>
+          Only the organiser marks outcomes. Enter the code.
+        </p>
+        <div className="admin-lock">
+          <input className="name-input" type="password" value={adminEntry}
+            onChange={e=>setAdminEntry(e.target.value)} placeholder="access code" />
+          <button className="btn-ghost" onClick={()=>{
+            if (adminEntry === ADMIN_CODE) { setAdminUnlocked(true); showToast("Unlocked"); }
+            else showToast("Wrong code");
+          }}>Unlock</button>
+        </div>
+        <p className="dist-stat" style={{marginLeft:0, marginTop:14}}>
+          (Default code is <b>sandmann</b> — change <code>ADMIN_CODE</code> in the source before sharing.)
+        </p>
+      </div>
+    );
+  }
+  // Teams to resolve = the seven core teams + any wildcard teams that appear in submissions.
+  const extraIds = [];
+  (subs || []).forEach(s => Object.keys(s.probs || {}).forEach(k => {
+    const tid = k.split("_")[0];
+    if (!CORE_TEAMS.some(t => t.id === tid) && !extraIds.includes(tid)) extraIds.push(tid);
+  }));
+  const teamsToResolve = [...CORE_TEAMS, ...extraIds.map(id => TEAM_BY_ID[id]).filter(Boolean)];
+  return (
+    <div className="card">
+      <label className="fieldlab">Mark outcomes as the tournament resolves</label>
+      <p className="dist-stat" style={{marginLeft:0, marginBottom:14}}>
+        Set each question to HAPPENED (ω=1) or DID NOT (ω=0). Scores recompute instantly.
+        Leave unresolved until the relevant round is played. Wildcard teams chosen by
+        respondents appear below the seven core teams.
+      </p>
+      {teamsToResolve.map(t => (
+        <div key={t.id} style={{marginBottom:18}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+            <span style={{fontSize:18}}>{t.flag}</span>
+            <b>{t.name}</b>
+          </div>
+          {ROUNDS.map(r => {
+            const key = `${t.id}_${r.id}`;
+            const cur = outcomes[key];
+            return (
+              <div className="admin-q" key={key}>
+                <span>…{r.label}?</span>
+                <div className="seg">
+                  <button className={cur===1?"on-yes":""} onClick={()=>setOutcome(key,1)}>YES</button>
+                </div>
+                <div className="seg">
+                  <button className={cur===0?"on-no":""} onClick={()=>setOutcome(key,0)}>NO</button>
+                </div>
+                <div className="seg">
+                  <button className={cur===undefined?"on-clear":""} onClick={()=>setOutcome(key,null)}>—</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
